@@ -8,3 +8,12 @@ SELECT s.style_code, s.costing_sam,
 FROM styles s JOIN operations o USING (style_code)
 GROUP BY s.style_code, s.costing_sam
 ORDER BY s.style_code;
+
+-- Minutes of work per machine type for DF-RG01 vs machines on Line 1
+SELECT o.machine_type, SUM(o.sam) AS sam_min,
+       (SELECT COUNT(*) FROM machines m
+        WHERE m.line_id = 1 AND m.machine_type = o.machine_type) AS on_line_1
+FROM operations o
+WHERE o.style_code = 'DF-RG01'
+GROUP BY o.machine_type
+ORDER BY sam_min DESC;
