@@ -8,7 +8,7 @@ PLAN_SQL = """
     SELECT lp.plan_id, lp.order_id, lp.line_id, lp.start_date, lp.end_date,
            lp.planned_eff, l.planned_operators, o.style_code,
            (SELECT SUM(op.sam) FROM denimflow.operations op
-             WHERE op.style_code = o.style_code) AS ie_sam
+                          WHERE op.style_code = o.style_code) AS ie_sam, lp.planned_qty
     FROM denimflow.line_plan lp
     JOIN denimflow.lines  l ON l.line_id  = lp.line_id
     JOIN denimflow.orders o ON o.order_id = lp.order_id
@@ -33,22 +33,25 @@ def hour_output(operators, sam, target_eff, hour_no, day_no):
 
 rows = []
 for p in plans:
-    plan_id, order_id, line_id, start, end, eff, planned_ops, style, sam = p
+    plan_id, order_id, line_id, start, end, eff, planned_ops, style, sam, planned_qty = p
     sam, eff = float(sam), float(eff)
-    day, day_no = start, 0
-    while day <= end:
+    day, day_no, made = start, 0, 0
+    while day <= end and made < planned_qty:
         if day.weekday() != 6:                  # Sunday off
             ops = operators_present(planned_ops)
             for h in range(1, 9):
-                out = hour_output(ops, sam, eff, h, day_no)
+                out = min(hour_output(ops, sam, eff, h, day_no), planned_qty - made)
+                if out == 0:
+                    break
                 rows.append((day, h, line_id, order_id, out, ops))
+                made += out
             day_no += 1
         day += timedelta(days=1)
-
 print(f"Generated {len(rows)} hourly rows")
 
 with get_conn() as conn:
     with conn.cursor() as cur:
+        cur.execute("DELETE FROM denimflow.hourly_output")
         cur.executemany("""
             INSERT INTO denimflow.hourly_output
                 (prod_date, hour_no, line_id, order_id, output_qty, operators_present)
