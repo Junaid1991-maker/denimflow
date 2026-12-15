@@ -45,3 +45,16 @@ CREATE TABLE IF NOT EXISTS downtime (
                                     'style_changeover','power_failure','no_operator')),
     CHECK (end_time IS NULL OR end_time > start_time)
 );
+
+CREATE TABLE IF NOT EXISTS inline_qc (
+    qc_id           SERIAL PRIMARY KEY,
+    qc_date         DATE      NOT NULL,
+    hour_no         SMALLINT  NOT NULL CHECK (hour_no BETWEEN 1 AND 10),
+    line_id         INT       NOT NULL REFERENCES lines(line_id),
+    operation       TEXT      NOT NULL,
+    pieces_checked  SMALLINT  NOT NULL CHECK (pieces_checked > 0),
+    defects_found   SMALLINT  NOT NULL DEFAULT 0 CHECK (defects_found >= 0),
+    defect_code     TEXT      REFERENCES defect_types(defect_code),
+    CHECK (defects_found <= pieces_checked),
+    CHECK (defects_found = 0 OR defect_code IS NOT NULL)
+);
