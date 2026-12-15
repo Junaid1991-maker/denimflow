@@ -28,3 +28,36 @@ with get_conn() as conn:
         cur.executemany(INSERT_SQL, ORDERS)
     total = conn.execute("SELECT COUNT(*) FROM denimflow.orders").fetchone()[0]
     print(f"Orders in DB: {total}")
+
+    # (po_number, line_id, start_date, end_date, planned_qty, planned_eff)
+LINE_PLAN = [
+    ("NW-24017", 1,  date(2026,10,5),  date(2026,10,31), 10000, 55),
+    ("NW-24017", 2,  date(2026,10,5),  date(2026,10,31), 10000, 55),
+    ("NW-24017", 3,  date(2026,10,5),  date(2026,10,31), 10000, 55),
+    ("NW-24021", 4,  date(2026,10,5),  date(2026,10,28),  9000, 55),
+    ("NW-24021", 5,  date(2026,10,5),  date(2026,10,28),  9000, 55),
+    ("NW-24030", 6,  date(2026,10,12), date(2026,11,7),   6000, 50),
+    ("NW-24030", 7,  date(2026,10,12), date(2026,11,7),   6000, 50),
+    ("BB-7781",  8,  date(2026,10,5),  date(2026,11,7),   9000, 52),
+    ("BB-7790",  1,  date(2026,11,2),  date(2026,11,14),  5000, 55),
+    ("BB-7790",  2,  date(2026,11,2),  date(2026,11,14),  5000, 55),
+    ("BB-7790",  3,  date(2026,11,2),  date(2026,11,14),  5000, 55),
+    ("BB-7802",  9,  date(2026,10,19), date(2026,11,14),  5000, 55),
+    ("BB-7802",  10, date(2026,10,19), date(2026,11,14),  5000, 55),
+]
+
+with get_conn() as conn:
+    po_to_id = dict(conn.execute(
+        "SELECT po_number, order_id FROM denimflow.orders").fetchall())
+
+    existing = conn.execute("SELECT COUNT(*) FROM denimflow.line_plan").fetchone()[0]
+    if existing == 0:
+        rows = [(po_to_id[po], line, s, e, qty, eff)
+                for (po, line, s, e, qty, eff) in LINE_PLAN]
+        with conn.cursor() as cur:
+            cur.executemany("""
+                INSERT INTO denimflow.line_plan
+                    (order_id, line_id, start_date, end_date, planned_qty, planned_eff)
+                VALUES (%s, %s, %s, %s, %s, %s)""", rows)
+    total = conn.execute("SELECT COUNT(*) FROM denimflow.line_plan").fetchone()[0]
+    print(f"Line plans in DB: {total}")
