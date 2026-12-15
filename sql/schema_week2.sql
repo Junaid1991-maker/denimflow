@@ -34,3 +34,14 @@ CREATE TABLE IF NOT EXISTS hourly_output (
     operators_present  SMALLINT  NOT NULL CHECK (operators_present > 0),
     UNIQUE (prod_date, hour_no, line_id)
 );
+
+CREATE TABLE IF NOT EXISTS downtime (
+    downtime_id   SERIAL PRIMARY KEY,
+    machine_id    TEXT         NOT NULL REFERENCES machines(machine_id),
+    start_time    TIMESTAMP    NOT NULL,
+    end_time      TIMESTAMP,
+    reason        VARCHAR(30)  NOT NULL
+                  CHECK (reason IN ('breakdown','needle_break','no_feeding',
+                                    'style_changeover','power_failure','no_operator')),
+    CHECK (end_time IS NULL OR end_time > start_time)
+);
