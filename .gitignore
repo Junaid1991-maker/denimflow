@@ -1,3 +1,4 @@
 *.docx
 .env
 .venv/
+__pycache__/
