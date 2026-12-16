@@ -7,7 +7,7 @@ WITH style_sam AS (
 order_cap AS (
     SELECT lp.order_id,
            MIN(lp.start_date)                                         AS sew_start,
-           SUM(FLOOR(l.planned_operators * 480 * 0.55 / s.ie_sam))    AS daily_cap
+           SUM(FLOOR(l.planned_operators * 480 * 0.45 / s.ie_sam))    AS daily_cap
     FROM line_plan lp
     JOIN lines l      ON l.line_id    = lp.line_id
     JOIN orders o     ON o.order_id   = lp.order_id
