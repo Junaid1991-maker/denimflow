@@ -8,3 +8,5 @@ INSERT INTO costing_params (param, value, note) VALUES
 ON CONFLICT (param) DO UPDATE
     SET value = EXCLUDED.value,
         note  = EXCLUDED.note;
+        ALTER TABLE messages
+    ADD COLUMN IF NOT EXISTS downtime_min INTEGER CHECK (downtime_min > 0);
