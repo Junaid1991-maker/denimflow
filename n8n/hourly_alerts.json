@@ -1,0 +1,144 @@
+{
+  "name": "DenimFlow hourly alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "88f9ac33-8103-45d6-beb9-91432995c2a4",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "command": "cd /d C:\\Projects\\denimflow && .venv\\Scripts\\python.exe -X utf8 ingest\\alerts.py"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "74d89cc6-2dec-4c23-93fa-0cc38856b654",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f8f8d31e-d240-4648-8768-41eb8c24b8d3",
+              "leftValue": "={{ $json.stdout }}",
+              "rightValue": "ALERT",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "342d76e1-42be-4714-80dc-40cf1a001e40",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
+        "subject": "DenimFlow alert: low line output",
+        "emailFormat": "=text",
+        "text": "={{ $json.stdout }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "33be9821-fe3e-48df-aa3c-a0b24b67528c",
+      "name": "Send an Email",
+      "webhookId": "2aa330c6-8b22-4488-8358-ab81e6fb3d54",
+      "credentials": {
+        "smtp": {
+          "id": "IlvGfY5xadX541B5",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1c88dadc-f034-4f5e-8388-122e14cfe6ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "462bd93f75ffd486ea8741391156c27c4f263e445d0cbdca569f86f5ec27737a"
+  },
+  "nodeGroups": [],
+  "id": "n0U6oRdEGZqe5FpN",
+  "tags": []
+}

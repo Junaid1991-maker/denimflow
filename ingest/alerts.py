@@ -8,6 +8,11 @@ from db import get_conn
 THRESHOLD = 0.70        # alert if output is below 70% of normal
 
 with get_conn() as conn:
+    price = conn.execute("""
+        SELECT value FROM denimflow.costing_params
+        WHERE param = 'selling_price_pkr'
+    """).fetchone()[0]
+
     rows = conn.execute("""
         WITH normal AS (
             SELECT line_id, hour_no, AVG(output_qty) AS avg_qty
@@ -20,11 +25,19 @@ with get_conn() as conn:
         FROM denimflow.messages m
         JOIN normal n ON n.line_id = m.line_id AND n.hour_no = m.hour_no
         WHERE m.parsed_ok
+          AND m.checked_at IS NULL
         ORDER BY pct
     """).fetchall()
 
-for msg_id, line, hour, qty, normal, pct in rows:
-    if pct < THRESHOLD * 100:
-        print(f"🚨 ALERT  Line {line} hour {hour}: {qty} pcs = {pct}% of normal ({normal})")
-    else:
-        print(f"✅ OK     Line {line} hour {hour}: {qty} pcs = {pct}% of normal ({normal})")
+    for msg_id, line, hour, qty, normal, pct in rows:
+        if pct < THRESHOLD * 100:
+            behind = normal - qty
+            at_risk = behind * price
+            print(f"🚨 ALERT  Line {line} hour {hour}: {qty} pcs = {pct}% of normal ({normal})")
+            print(f"   {behind} pcs behind = PKR {at_risk:,.0f} of order value at risk")
+
+        conn.execute("""
+            UPDATE denimflow.messages SET checked_at = now()
+            WHERE msg_id = %s""", (msg_id,))
+
+print(f"Checked {len(rows)} new message(s)")
