@@ -2,7 +2,7 @@ import os
 import psycopg
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 
 def get_conn():
     return psycopg.connect(
