@@ -1,0 +1,106 @@
+{
+  "name": "DenimFlow daily report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6d21da49-43ba-40a2-a6c6-8a06eec0bfee",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "command": "cd /d C:\\Projects\\denimflow && .venv\\Scripts\\python.exe -X utf8 generator\\report.py 2026-11-03"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8b305a9b-d286-42a3-ba93-9f93c91e9bc0",
+      "name": "Execute Command"
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
+        "subject": "DenimFlow daily report",
+        "emailFormat": "text",
+        "text": "={{ $json.stdout }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4950a12a-9212-4702-9048-d54550e458e3",
+      "name": "Send an Email",
+      "webhookId": "6227ea77-8776-4170-b35d-684edf432174",
+      "credentials": {
+        "smtp": {
+          "id": "IlvGfY5xadX541B5",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Karachi",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "2b1d54c0-6b2e-427f-8499-94700b8ba29f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "462bd93f75ffd486ea8741391156c27c4f263e445d0cbdca569f86f5ec27737a"
+  },
+  "nodeGroups": [],
+  "id": "FIr7BxXHhmKzzPrD",
+  "tags": []
+}
