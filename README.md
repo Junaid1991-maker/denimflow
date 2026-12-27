@@ -36,6 +36,12 @@ On many factory floors, output is reported by WhatsApp message and reports are t
 - **One wash machine stood out.** WM3 was right first time only 83.7% of the time.
 - **Line balancing** raised planned balance from 62% to 72%.
 
+![DenimFlow kpis](docs/images/kpis.png)
+
+![DenimFlow charts](docs/images/charts.png)
+
+![DenimFlow report](docs/images/report.png)
+
 ## ROI, with the weak point shown
 With an assumed gain of 2 efficiency points, one season saves PKR 1.19 million against an assumed cost of PKR 337,500: an ROI of 252%. **Without that gain, the first season loses money (-33%).** Break-even needs about a quarter of a point. A real factory should test this on one line first.
 
